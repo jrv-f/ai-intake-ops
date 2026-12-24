@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Intake Ops: triage operativo para PyMEs</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F5F1E8'/%3E%3Crect x='2' y='2' width='28' height='28' fill='none' stroke='%231B4D3E' stroke-width='2'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Georgia,serif' font-size='14' fill='%231B4D3E'%3EAI%3C/text%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#resumen" class="wordmark">AI Intake Ops</a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="#resumen" aria-current="page">Resumen</a>
+        <a href="#simulador">Simular</a>
+        <a href="#tickets">Tickets</a>
+        <a href="#evals">Evals</a>
+      </nav>
+      <span class="provider-meta" id="provider-badge">Modo determinista local (sin costo de API)</span>
+    </div>
+  </header>
+
+  <main class="container page">
+    <section class="hero" id="resumen">
+      <div>
+        <h1>Panel de triage operativo</h1>
+        <p class="subtitle">Clasificación, extracción estructurada en ARS e idempotencia para PyMEs argentinas.</p>
+      </div>
+      <div class="hero-actions">
+        <a href="/api/tickets/export" class="btn btn-secondary">Exportar CSV</a>
+        <button id="btn-run-evals" class="btn btn-primary" type="button">Correr evals</button>
+      </div>
+    </section>
+
+    <section class="kpi-ledger" aria-label="Indicadores operativos">
+      <div class="kpi-cell">
+        <div class="kpi-label">Total tickets</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+        <div class="kpi-foot" id="kpi-monto">Monto detectado: $ 0</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Prioridad alta</div>
+        <div class="kpi-value kpi-danger" id="kpi-alta">0</div>
+        <div class="kpi-foot">Requieren atención prioritaria</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Pendientes</div>
+        <div class="kpi-value kpi-warn" id="kpi-pendientes">0</div>
+        <div class="kpi-foot" id="kpi-resueltos">Resueltos: 0</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">Precisión evals</div>
+        <div class="kpi-value kpi-ok" id="kpi-eval">0%</div>
+        <div class="kpi-foot" id="kpi-eval-sub">Dataset dorado: 15 casos</div>
+      </div>
+    </section>
+
+    <section class="band" id="simulador">
+      <div class="band-header">
+        <div>
+          <h2>Simular webhook o nuevo intake</h2>
+          <p class="band-sub">Pegá un mensaje operativo en español o elegí un caso típico de PyME argentina.</p>
+        </div>
+        <div class="preset-group" role="group" aria-label="Casos precargados">
+          <button type="button" class="btn-chip" data-preset="factura">Factura ARS</button>
+          <button type="button" class="btn-chip" data-preset="soporte">Incidente IT</button>
+          <button type="button" class="btn-chip" data-preset="reclamo">Reclamo</button>
+        </div>
+      </div>
+
+      <form id="intake-form" class="intake-form">
+        <div class="form-row">
+          <label>
+            Cliente o remitente
+            <input type="text" id="sender_name" placeholder="Ej: Distribuidora Sur S.R.L." />
+          </label>
+          <label>
+            Contacto (email o teléfono)
+            <input type="text" id="sender_contact" placeholder="Ej: pagos@sur.com.ar" />
+          </label>
+          <label>
+            Asunto
+            <input type="text" id="subject" placeholder="Ej: Comprobante de transferencia" />
+          </label>
+        </div>
+        <label>
+          Mensaje operativo
+          <textarea id="message" rows="3" required placeholder="Escribí o pegá el mensaje recibido por webhook, email o WhatsApp..."></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="btn-submit-intake">Procesar y clasificar</button>
+          <div id="intake-result" class="intake-result hidden" role="status" aria-live="polite"></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="band" id="tickets">
+      <div class="band-header">
+        <div>
+          <h2>Bandeja de tickets</h2>
+          <p class="band-sub">Filtrá por categoría, prioridad o estado. Los cambios se persisten en base de datos.</p>
+        </div>
+        <div class="filters" aria-label="Filtros de tickets">
+          <select id="filter-categoria" aria-label="Filtrar por categoría">
+            <option value="">Todas las categorías</option>
+            <option value="FACTURACION">Facturación</option>
+            <option value="SOPORTE_IT">Soporte IT</option>
+            <option value="TURNOS">Turnos</option>
+            <option value="RECLAMO">Reclamo</option>
+            <option value="CONSULTA">Consulta</option>
+          </select>
+          <select id="filter-prioridad" aria-label="Filtrar por prioridad">
+            <option value="">Todas las prioridades</option>
+            <option value="ALTA">Alta</option>
+            <option value="MEDIA">Media</option>
+            <option value="BAJA">Baja</option>
+          </select>
+          <select id="filter-estado" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="NUEVO">Nuevo</option>
+            <option value="EN_PROCESO">En proceso</option>
+            <option value="RESUELTO">Resuelto</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="Bandeja de tickets">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente y resumen</th>
+              <th>Categoría</th>
+              <th>Prioridad</th>
+              <th>Monto ARS</th>
+              <th>Conf.</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tickets-tbody">
+            <tr><td colspan="7" class="empty-cell">Cargando tickets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band" id="evals">
+      <div class="band-header">
+        <div>
+          <h2>Evaluaciones deterministas (dataset dorado)</h2>
+          <p class="band-sub">Validación automática de categoría, prioridad y monto ARS sobre 15 casos etiquetados.</p>
+        </div>
+      </div>
+      <div id="eval-summary-badges" class="eval-summary"></div>
+      <div id="eval-grid" class="eval-grid">
+        <div class="empty-cell">Cargando resultados de evaluación...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>AI Intake Ops: FastAPI, Pydantic v2 y SQLAlchemy 2.</span>
+      <a href="/docs">Documentación OpenAPI</a>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

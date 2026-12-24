@@ -1,0 +1,122 @@
+[
+  {
+    "id": "EV-01",
+    "sender_name": "Metalúrgica Sur S.R.L.",
+    "text": "Urgente: enviamos transferencia por $845.000,50 de la factura A-0004-000182. CUIT 30-71458923-4.",
+    "expected_categoria": "FACTURACION",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": 845000.5
+  },
+  {
+    "id": "EV-02",
+    "sender_name": "Estudio Vega",
+    "text": "Crítico: el servidor de producción devuelve error 500 y timeout en la API.",
+    "expected_categoria": "SOPORTE_IT",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-03",
+    "sender_name": "Distribuidora Norte S.A.",
+    "text": "Buenos días, queremos coordinar un turno para visita técnica el martes.",
+    "expected_categoria": "TURNOS",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-04",
+    "sender_name": "Ferretería Central",
+    "text": "Reclamo formal: el pedido llegó roto con demora y exigimos reintegro de $192.400 urgente.",
+    "expected_categoria": "RECLAMO",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": 192400.0
+  },
+  {
+    "id": "EV-05",
+    "sender_name": "Café del Parque",
+    "text": "Hola, solo consulta sin apuro: queremos info sobre precios y planes.",
+    "expected_categoria": "CONSULTA",
+    "expected_prioridad": "BAJA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-06",
+    "sender_name": "Logística Pampeana S.A.",
+    "text": "Adjuntamos recibo de pago y orden de compra por ARS 320.000 para conciliación.",
+    "expected_categoria": "FACTURACION",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": 320000.0
+  },
+  {
+    "id": "EV-07",
+    "sender_name": "Clínica San Martín",
+    "text": "La VPN está caída y no funciona el login del sistema. Urgente asistencia.",
+    "expected_categoria": "SOPORTE_IT",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-08",
+    "sender_name": "Estudio Morales",
+    "text": "Necesitamos reprogramar la reunión y demo en agenda para el jueves.",
+    "expected_categoria": "TURNOS",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-09",
+    "sender_name": "Textil Andina S.A.S.",
+    "text": "Solicitamos nota de crédito por $78.500 en la factura B-0002-004190.",
+    "expected_categoria": "FACTURACION",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": 78500.0
+  },
+  {
+    "id": "EV-10",
+    "sender_name": "Bazar Moderno",
+    "text": "Sin apuro, ¿nos comparten el catálogo mayorista y lista de precios?",
+    "expected_categoria": "CONSULTA",
+    "expected_prioridad": "BAJA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-11",
+    "sender_name": "Panadería La Nueva",
+    "text": "Tengo una queja por demora e incumplimiento en la entrega, faltante de cajas.",
+    "expected_categoria": "RECLAMO",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-12",
+    "sender_name": "Transportes del Litoral",
+    "text": "Necesito ayuda con un bug en la impresora y la red local de la oficina.",
+    "expected_categoria": "SOPORTE_IT",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-13",
+    "sender_name": "Consultora Ávila",
+    "text": "Pago duplicado en nuestra factura de $610.000, necesitamos revisión urgente.",
+    "expected_categoria": "FACTURACION",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": 610000.0
+  },
+  {
+    "id": "EV-14",
+    "sender_name": "Hotel Patagonia",
+    "text": "Queremos coordinar turno urgente para hoy mismo con soporte de reservas.",
+    "expected_categoria": "TURNOS",
+    "expected_prioridad": "ALTA",
+    "expected_monto_ars": null
+  },
+  {
+    "id": "EV-15",
+    "sender_name": "Almacén Don José",
+    "text": "Consulta: ¿cuál es el horario de atención y los requisitos de alta?",
+    "expected_categoria": "CONSULTA",
+    "expected_prioridad": "MEDIA",
+    "expected_monto_ars": null
+  }
+]

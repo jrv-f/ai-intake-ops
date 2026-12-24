@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest ruff
+
+      - name: Lint with ruff
+        run: ruff check src tests
+
+      - name: Run pytest
+        env:
+          PYTHONPATH: src
+          AI_PROVIDER: offline
+        run: pytest -v
+
+      - name: Smoke check FastAPI health and UI
+        env:
+          PYTHONPATH: src
+          AI_PROVIDER: offline
+        run: |
+          python -c "
+          from fastapi.testclient import TestClient
+          from ai_intake.main import app
+          with TestClient(app) as c:
+              assert c.get('/health').status_code == 200
+              assert c.get('/').status_code == 200
+          print('Smoke check OK')
+          "
